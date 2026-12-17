@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de preço e taxas da Shopee (2026)</title>
+<meta name="description" content="Descubra por quanto vender na Shopee para sobrar o lucro que você quer, com comissão por faixa, taxa fixa, campanha de destaque e regra de CPF.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%231f2937'/%3E%3Crect x='26' y='18' width='48' height='64' rx='8' fill='white'/%3E%3Crect x='33' y='26' width='34' height='12' rx='3' fill='%23ee4d2d'/%3E%3Cg fill='%231f2937'%3E%3Ccircle cx='38' cy='50' r='4'/%3E%3Ccircle cx='50' cy='50' r='4'/%3E%3Ccircle cx='62' cy='50' r='4'/%3E%3Ccircle cx='38' cy='63' r='4'/%3E%3Ccircle cx='50' cy='63' r='4'/%3E%3Ccircle cx='62' cy='63' r='4'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#f6f4f2;
+    --card:#ffffff;
+    --card-border:#eee2dd;
+    --text:#1a1a1a;
+    --muted:#767676;
+    --accent:#ee4d2d;
+    --accent-soft:#fdeae5;
+    --good:#16a34a;
+    --bad:#dc2626;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    padding:24px 16px 60px;
+  }
+  .wrap{max-width:920px;margin:0 auto;}
+  header{margin-bottom:24px;}
+  .header-row{display:flex;align-items:center;gap:14px;margin-bottom:6px;}
+  .logo-badge{width:44px;height:44px;border-radius:12px;flex-shrink:0;}
+  header h1{font-size:26px;margin:0;}
+  header p{color:var(--muted);margin:0;font-size:14px;line-height:1.5;}
+  .accent{color:var(--accent);}
+
+  .explainer{margin-bottom:24px;}
+  .card.explainer h2{font-size:16px;margin:0 0 14px;text-transform:none;color:var(--text);}
+  .explainer ul{margin:0;padding-left:0;list-style:none;}
+  .explainer li{position:relative;padding-left:20px;margin-bottom:10px;font-size:14px;line-height:1.5;color:var(--text);}
+  .explainer li::before{content:'';position:absolute;left:0;top:7px;width:7px;height:7px;border-radius:50%;background:var(--accent);}
+  .explainer li span.muted{color:var(--muted);}
+
+  footer{margin-top:28px;text-align:center;font-size:12px;color:var(--muted);}
+
+  .progress-wrap{margin-bottom:20px;}
+  .progress-text{font-size:12px;color:var(--muted);margin-bottom:6px;}
+  .progress-bar{height:6px;background:var(--card-border);border-radius:4px;overflow:hidden;}
+  .progress-fill{height:100%;background:var(--accent);border-radius:4px;transition:width .25s ease;}
+
+  .step{display:none;}
+  .step.active{display:block;}
+  .step-title{font-size:20px;font-weight:700;margin:0 0 18px;}
+
+  .choice-row{display:flex;flex-direction:column;gap:12px;}
+  @media (min-width:520px){.choice-row{flex-direction:row;}}
+  .choice-card{flex:1;border:2px solid var(--card-border);border-radius:12px;padding:16px;cursor:pointer;background:#fff;text-align:left;}
+  .choice-card.selected{border-color:var(--accent);background:var(--accent-soft);}
+  .choice-card strong{display:block;font-size:14px;margin-bottom:4px;color:var(--text);}
+  .choice-card span{font-size:12px;color:var(--muted);}
+
+  .nav-row{display:flex;justify-content:space-between;margin-top:24px;gap:10px;}
+  .btn{padding:12px 18px;border-radius:10px;border:none;font-size:14px;font-weight:600;cursor:pointer;}
+  .btn-primary{background:var(--accent);color:#fff;}
+  .btn-primary:disabled{background:#f5c7ba;cursor:not-allowed;}
+  .btn-secondary{background:#fff;border:1px solid var(--card-border);color:var(--text);}
+
+  .card{background:var(--card);border:1px solid var(--card-border);border-radius:14px;padding:20px;box-shadow:0 2px 10px rgba(0,0,0,.04);}
+  .card h2{font-size:12px;margin:0 0 16px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;}
+
+  label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px;}
+  .field{margin-bottom:14px;}
+  input[type=number], select{
+    width:100%;padding:10px 12px;border-radius:8px;border:1px solid #ddd;
+    background:#fff;color:var(--text);font-size:16px;
+  }
+  input[type=number]:focus, select:focus{outline:none;border-color:var(--accent);}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .hint{font-size:12px;color:var(--muted);margin-top:-2px;margin-bottom:14px;}
+
+  #cpfField{display:none;}
+
+  .result-line{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--card-border);font-size:14px;}
+  .result-line:last-child{border-bottom:none;}
+  .result-line span:first-child{color:var(--muted);}
+  .result-line.total{font-size:20px;font-weight:700;padding-top:14px;}
+  .result-line.total span:last-child{color:var(--accent);}
+  .result-line.profit{font-size:16px;}
+  .result-line.profit span:last-child.pos{color:var(--good);}
+  .result-line.profit span:last-child.neg{color:var(--bad);}
+
+  .tier-badge{
+    display:inline-block;background:var(--accent-soft);color:var(--accent);
+    border-radius:6px;padding:4px 10px;font-size:12px;font-weight:600;margin-bottom:16px;
+  }
+
+  .error-box{color:var(--bad);font-size:14px;background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:12px;}
+
+  details{margin-top:24px;background:var(--card);border:1px solid var(--card-border);border-radius:14px;padding:16px 20px;}
+  summary{cursor:pointer;font-size:14px;color:var(--muted);}
+  table{width:100%;border-collapse:collapse;margin-top:12px;font-size:12px;}
+  th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--card-border);}
+  th{color:var(--muted);font-weight:600;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="header-row">
+      <img class="logo-badge" alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%231f2937'/%3E%3Crect x='26' y='18' width='48' height='64' rx='8' fill='white'/%3E%3Crect x='33' y='26' width='34' height='12' rx='3' fill='%23ee4d2d'/%3E%3Cg fill='%231f2937'%3E%3Ccircle cx='38' cy='50' r='4'/%3E%3Ccircle cx='50' cy='50' r='4'/%3E%3Ccircle cx='62' cy='50' r='4'/%3E%3Ccircle cx='38' cy='63' r='4'/%3E%3Ccircle cx='50' cy='63' r='4'/%3E%3Ccircle cx='62' cy='63' r='4'/%3E%3C/g%3E%3C/svg%3E">
+      <h1>Calculadora de Taxas <span class="accent">Shopee</span></h1>
+    </div>
+    <p>Comissão por faixa de preço e regras de 2026 já aplicadas, com foco em eletrônicos. Ferramenta independente, sem vínculo com a Shopee: confira as taxas atuais na Central do Vendedor antes de precificar.</p>
+  </header>
+
+  <div class="card explainer">
+    <h2>Como funciona a comissão da Shopee</h2>
+    <ul>
+      <li>Desde <strong>março de 2026</strong> a taxa não é mais uma escolha do vendedor: ela varia pela <strong>faixa de preço</strong> do produto.</li>
+      <li>Itens até R$ 79,99 pagam <strong>20%</strong> + taxa fixa. A partir de R$ 80,00 a comissão cai para <strong>14%</strong> + taxa fixa (que sobe conforme o preço).</li>
+      <li>O Programa de Frete Grátis, antes opcional (+6%), agora é <strong>obrigatório</strong>, por isso os 6% já estão embutidos nos 14% das faixas acima de R$ 80.</li>
+      <li>O teto de comissão de R$ 100 por item foi <strong>removido</strong>. Em eletrônicos, que costumam custar mais caro, os 14% incidem sobre o valor cheio, sem limite.</li>
+      <li>Quem participa de <strong>Campanha de Destaque</strong> paga +2,5% adicional durante a promoção.</li>
+      <li>Vendedor <strong>CPF</strong> com mais de 450 pedidos em 90 dias paga +R$ 3,00 fixo por item.</li>
+      <li><span class="muted">O Subsídio Pix (desconto de 5% a 8% pra quem paga com Pix) é custeado pela própria Shopee, não é uma taxa cobrada do vendedor.</span></li>
+    </ul>
+  </div>
+
+  <div class="card">
+
+    <div class="progress-wrap">
+      <div class="progress-text" id="progressText"></div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+
+    <div class="step active" data-step="1">
+      <div class="step-title">Qual o seu tipo de conta na Shopee?</div>
+      <div class="field">
+        <label>Tipo de conta</label>
+        <select id="tipoConta">
+          <option value="cnpj">CNPJ</option>
+          <option value="cpf">CPF</option>
+        </select>
+      </div>
+      <div class="field" id="cpfField">
+        <label>Pedidos nos últimos 90 dias</label>
+        <input type="number" id="pedidos90d" min="0" step="1" placeholder="Ex: 500">
+        <div class="hint">Acima de 450 pedidos/90 dias, a Shopee cobra +R$3,00 fixo por item.</div>
+      </div>
+    </div>
+
+    <div class="step" data-step="2">
+      <div class="step-title">Como você quer calcular?</div>
+      <div class="choice-row">
+        <div class="choice-card" data-mode="forward">
+          <strong>Já tenho o preço de venda</strong>
+          <span>Quero saber quanto sobra líquido depois das taxas.</span>
+        </div>
+        <div class="choice-card" data-mode="reverse">
+          <strong>Quero descobrir o preço ideal</strong>
+          <span>Defino a margem de lucro e calculo o preço de venda.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="step" data-step="3">
+      <div class="step-title" id="step3Title">Qual o preço de venda do produto?</div>
+      <div class="field" id="priceField">
+        <label>Preço de venda (R$)</label>
+        <input type="number" id="preco" min="0" step="0.01" placeholder="Ex: 249.90">
+      </div>
+      <div class="field" id="margemField" style="display:none">
+        <label>Margem de lucro desejada sobre o preço de venda (%)</label>
+        <input type="number" id="margem" min="0" max="95" step="0.5" placeholder="Ex: 20">
+      </div>
+    </div>
+
+    <div class="step" data-step="4">
+      <div class="step-title">Quanto custa esse produto pra você?</div>
+      <div class="row2">
+        <div class="field">
+          <label>Custo do produto (R$)</label>
+          <input type="number" id="custo" min="0" step="0.01" placeholder="Ex: 120.00">
+        </div>
+        <div class="field">
+          <label>Frete pago por você (R$)</label>
+          <input type="number" id="frete" min="0" step="0.01" placeholder="Ex: 0">
+        </div>
+      </div>
+      <div class="field">
+        <label>Outros custos por item (embalagem, imposto etc.)</label>
+        <input type="number" id="outros" min="0" step="0.01" placeholder="Ex: 0">
+      </div>
+    </div>
+
+    <div class="step" data-step="5">
+      <div class="step-title">Participa de Campanha de Destaque?</div>
+      <div class="choice-row">
+        <div class="choice-card" data-campanha="1">
+          <strong>Sim</strong>
+          <span>+2,5% sobre o preço de venda durante a promoção.</span>
+        </div>
+        <div class="choice-card" data-campanha="0">
+          <strong>Não</strong>
+          <span>Sem custo adicional de campanha.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="step" data-step="6">
+      <div class="step-title">Resultado</div>
+      <div id="results"></div>
+      <details>
+        <summary>Ver tabela completa de faixas (2026)</summary>
+        <table>
+          <thead><tr><th>Faixa de preço</th><th>Comissão</th><th>Taxa fixa</th></tr></thead>
+          <tbody id="tierTableBody"></tbody>
+        </table>
+      </details>
+    </div>
+
+    <div class="nav-row">
+      <button class="btn btn-secondary" id="btnBack">Voltar</button>
+      <button class="btn btn-primary" id="btnNext">Continuar</button>
+    </div>
+
+  </div>
+
+  <footer>Ferramenta independente para simulação. Sem vínculo oficial com a Shopee.<br>Feita por <a href="https://estrategistaemgrowth.com/" style="color:inherit">Robson Fernandes · Estrategista em Growth</a> · <a href="https://github.com/estrategistaemgrowth/calculadora-shopee" style="color:inherit">código aberto (MIT)</a></footer>
+
+</div>
+
+<script>
+  const TIERS = [
+    {min:0,   max:7.99,     pct:0.50, fixed:0,  label:'Até R$ 7,99'},
+    {min:8,   max:79.99,    pct:0.20, fixed:4,  label:'R$ 8,00 a R$ 79,99'},
+    {min:80,  max:99.99,    pct:0.14, fixed:16, label:'R$ 80,00 a R$ 99,99'},
+    {min:100, max:199.99,   pct:0.14, fixed:20, label:'R$ 100,00 a R$ 199,99'},
+    {min:200, max:499.99,   pct:0.14, fixed:26, label:'R$ 200,00 a R$ 499,99'},
+    {min:500, max:Infinity, pct:0.14, fixed:28, label:'A partir de R$ 500,00'},
+  ];
+  const CAMPANHA_RATE = 0.025;
+  const CPF_EXTRA = 3.00;
+  const CPF_LIMITE_PEDIDOS = 450;
+
+  const brl = n => new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(n||0);
+  const pctFmt = n => (n*100).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:2})+'%';
+  const num = id => parseFloat(document.getElementById(id).value) || 0;
+
+  function getTier(price){
+    return TIERS.find(t => price >= t.min && price <= t.max) || TIERS[TIERS.length-1];
+  }
+
+  const TOTAL_STEPS = 6;
+  let mode = null;
+  let campanhaSelected = null;
+  let currentStep = 1;
+
+  function cpfExtraFee(){
+    return document.getElementById('tipoConta').value === 'cpf' && num('pedidos90d') > CPF_LIMITE_PEDIDOS
+      ? CPF_EXTRA : 0;
+  }
+
+  function campanhaRate(){
+    return campanhaSelected === '1' ? CAMPANHA_RATE : 0;
+  }
+
+  function calcForward(price, custoTotal){
+    const tier = getTier(price);
+    const cRate = campanhaRate();
+    const cpfExtra = cpfExtraFee();
+    const comissaoValor = price * tier.pct;
+    const campanhaValor = price * cRate;
+    const taxasTotais = comissaoValor + tier.fixed + campanhaValor + cpfExtra;
+    const valorLiquido = price - taxasTotais;
+    const lucro = valorLiquido - custoTotal;
+    const margemSobrePreco = price > 0 ? lucro/price : 0;
+    return {tier, comissaoValor, campanhaValor, taxasTotais, valorLiquido, lucro, margemSobrePreco, cpfExtra};
+  }
+
+  function solvePrice(custoTotal, margem){
+    const cRate = campanhaRate();
+    const cpfExtra = cpfExtraFee();
+    for(const tier of TIERS){
+      const denom = 1 - tier.pct - cRate - margem;
+      if(denom <= 0) continue;
+      const price = (tier.fixed + cpfExtra + custoTotal) / denom;
+      if(price >= tier.min && price <= tier.max) return price;
+    }
+    return null;
+  }
+
+  function renderResults(price, custoTotal){
+    const box = document.getElementById('results');
+    if(price === null){
+      box.innerHTML = '<div class="error-box">Não existe preço de venda que atinja essa margem com esses custos. Reduza a margem desejada ou os custos.</div>';
+      return;
+    }
+    if(price <= 0){
+      box.innerHTML = '<div class="hint">Preencha os campos para calcular.</div>';
+      return;
+    }
+    const r = calcForward(price, custoTotal);
+    const lucroClass = r.lucro >= 0 ? 'pos' : 'neg';
+    box.innerHTML = `
+      <span class="tier-badge">${r.tier.label} → ${pctFmt(r.tier.pct)} + ${brl(r.tier.fixed)}</span>
+      <div class="result-line"><span>Preço de venda</span><span>${brl(price)}</span></div>
+      <div class="result-line"><span>Comissão (${pctFmt(r.tier.pct)})</span><span>- ${brl(r.comissaoValor)}</span></div>
+      <div class="result-line"><span>Taxa fixa por item</span><span>- ${brl(r.tier.fixed)}</span></div>
+      ${r.campanhaValor > 0 ? `<div class="result-line"><span>Campanha de Destaque (2,5%)</span><span>- ${brl(r.campanhaValor)}</span></div>` : ''}
+      ${r.cpfExtra > 0 ? `<div class="result-line"><span>Taxa extra CPF (+450 pedidos/90d)</span><span>- ${brl(r.cpfExtra)}</span></div>` : ''}
+      <div class="result-line total"><span>Valor líquido recebido</span><span>${brl(r.valorLiquido)}</span></div>
+      <div class="result-line"><span>Custo do produto + frete + outros</span><span>- ${brl(custoTotal)}</span></div>
+      <div class="result-line profit"><span>Lucro por item</span><span class="${lucroClass}">${brl(r.lucro)}</span></div>
+      <div class="result-line"><span>Margem sobre o preço de venda</span><span>${pctFmt(r.margemSobrePreco)}</span></div>
+    `;
+  }
+
+  function calculate(){
+    const custoTotal = num('custo') + num('frete') + num('outros');
+    if(mode === 'forward'){
+      renderResults(num('preco'), custoTotal);
+    } else {
+      const margem = num('margem')/100;
+      const price = solvePrice(custoTotal, margem);
+      renderResults(price, custoTotal);
+    }
+  }
+
+  function isStepValid(){
+    if(currentStep === 2) return mode !== null;
+    if(currentStep === 3) return mode === 'forward' ? num('preco') > 0 : num('margem') > 0;
+    if(currentStep === 5) return campanhaSelected !== null;
+    return true;
+  }
+
+  function updateNav(){
+    const btnBack = document.getElementById('btnBack');
+    const btnNext = document.getElementById('btnNext');
+    btnBack.style.visibility = currentStep === 1 ? 'hidden' : 'visible';
+    if(currentStep === TOTAL_STEPS){
+      btnNext.textContent = 'Recomeçar';
+      btnNext.disabled = false;
+    } else {
+      btnNext.textContent = currentStep === TOTAL_STEPS - 1 ? 'Ver resultado' : 'Continuar';
+      btnNext.disabled = !isStepValid();
+    }
+  }
+
+  function showStep(n){
+    document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+    document.querySelector(`.step[data-step="${n}"]`).classList.add('active');
+    currentStep = n;
+    document.getElementById('progressText').textContent = `Etapa ${n} de ${TOTAL_STEPS}`;
+    document.getElementById('progressFill').style.width = (n/TOTAL_STEPS*100)+'%';
+    updateNav();
+    if(n === TOTAL_STEPS) calculate();
+  }
+
+  function resetWizard(){
+    mode = null;
+    campanhaSelected = null;
+    document.querySelectorAll('.choice-card').forEach(c => c.classList.remove('selected'));
+    ['preco','margem','custo','frete','outros','pedidos90d'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('tipoConta').value = 'cnpj';
+    document.getElementById('cpfField').style.display = 'none';
+    document.getElementById('priceField').style.display = '';
+    document.getElementById('margemField').style.display = 'none';
+    document.getElementById('step3Title').textContent = 'Qual o preço de venda do produto?';
+    showStep(1);
+  }
+
+  document.getElementById('btnNext').onclick = () => {
+    if(currentStep === TOTAL_STEPS){ resetWizard(); return; }
+    if(!isStepValid()) return;
+    showStep(currentStep + 1);
+  };
+  document.getElementById('btnBack').onclick = () => {
+    if(currentStep > 1) showStep(currentStep - 1);
+  };
+
+  document.querySelectorAll('[data-mode]').forEach(card => {
+    card.onclick = () => {
+      mode = card.dataset.mode;
+      document.querySelectorAll('[data-mode]').forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+      document.getElementById('priceField').style.display = mode === 'forward' ? '' : 'none';
+      document.getElementById('margemField').style.display = mode === 'reverse' ? '' : 'none';
+      document.getElementById('step3Title').textContent = mode === 'forward'
+        ? 'Qual o preço de venda do produto?'
+        : 'Qual a margem de lucro que você quer?';
+      updateNav();
+    };
+  });
+
+  document.querySelectorAll('[data-campanha]').forEach(card => {
+    card.onclick = () => {
+      campanhaSelected = card.dataset.campanha;
+      document.querySelectorAll('[data-campanha]').forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+      updateNav();
+    };
+  });
+
+  document.getElementById('tipoConta').onchange = e => {
+    document.getElementById('cpfField').style.display = e.target.value === 'cpf' ? '' : 'none';
+  };
+
+  ['preco','margem'].forEach(id => {
+    document.getElementById(id).addEventListener('input', updateNav);
+  });
+
+  document.getElementById('tierTableBody').innerHTML = TIERS.map(t =>
+    `<tr><td>${t.label}</td><td>${pctFmt(t.pct)}</td><td>${brl(t.fixed)}</td></tr>`
+  ).join('');
+
+  showStep(1);
+</script>
+</body>
+</html>
